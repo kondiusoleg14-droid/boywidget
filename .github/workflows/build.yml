@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +17,6 @@ jobs:
       - run: unzip -o boywidget.zip
       - run: gradle assembleDebug
         working-directory: boywidget
-      - uses: actions/upload-artifact@v4
-        with:
-          name: boywidget-apk
-          path: boywidget/app/build/outputs/apk/debug/*.apk
+      - run: gh release create "v$((100 + GITHUB_RUN_NUMBER))" boywidget/app/build/outputs/apk/debug/*.apk --title "Boykisser $((100 + GITHUB_RUN_NUMBER))" --notes "Обновление"
+        env:
+          GH_TOKEN: ${{ github.token }}
